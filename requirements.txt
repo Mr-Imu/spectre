@@ -1,0 +1,7 @@
+# SPECTRE v0.1.0-alpha
+# Python standard library only.
+# No external pip packages currently required.
+#
+# System dependencies:
+# bash, nmap, jq, xmlstarlet,
+# iproute2, coreutils

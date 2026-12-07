@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+
+# ==================================================
+# SPECTRE - Network Intelligence Engine
+# Module 07: Central Execution Controller
+# Author: Mr. Q
+# ==================================================
+
+# Import command-line argument processing.
+import argparse
+
+# Import external process execution functionality.
+import subprocess
+
+# Import process exit-code management.
+import sys
+
+# Import filesystem path management.
+from pathlib import Path
+
+
+# Resolve the absolute project directory.
+ROOT = Path(__file__).resolve().parent
+
+# Define the current application version.
+VERSION = "1.0.0-dev"
+
+
+# Display the SPECTRE application banner.
+def banner():
+
+    print(r"""
+  ____  ____  _____ ____ _____ ____  _____
+ / ___||  _ \| ____/ ___|_   _|  _ \| ____|
+ \___ \| |_) |  _|| |     | | | |_) |  _|
+  ___) |  __/| |__| |___  | | |  _ <| |___
+ |____/|_|   |_____\____| |_| |_| \_\_____|
+
+    NETWORK INTELLIGENCE ENGINE
+    """)
+
+    print(f"    Version  : {VERSION}")
+    print("    Operator : Mr. Q")
+    print("    Mode     : Authorized Assessment\n")
+
+
+# Execute an existing SPECTRE module.
+# *arguments accepts a variable number of arguments.
+def execute(*arguments):
+
+    # Convert every argument into a string.
+    command = [str(item) for item in arguments]
+
+    # Display the module being executed.
+    print(f"\n[+] Executing: {command[1]}", flush=True)
+
+    # Run the command without invoking a shell.
+    # check=True raises an exception on failure.
+    subprocess.run(
+        command,
+        cwd=ROOT,
+        check=True
+    )
+
+
+# Execute the complete assessment workflow.
+def full_assessment(target):
+
+    # Validate the target before starting the workflow.
+    execute(
+        sys.executable,
+        ROOT / "core/scope_guard.py",
+        target
+    )
+
+    # Store the workflow as a list of command lists.
+    workflow = [
+
+        # Stage 01: Local interface intelligence.
+        ["bash", ROOT / "modules/interface_intel.sh"],
+
+        # Stage 02: Local routing intelligence.
+        ["bash", ROOT / "modules/routing_intel.sh"],
+
+        # Stage 03: Authorized host discovery.
+        ["bash", ROOT / "modules/asset_discovery.sh",
+         target],
+
+        # Stage 04: Authorized service assessment.
+        ["bash", ROOT / "modules/service_intel.sh",
+         target],
+
+        # Stage 05: Evidence integrity verification.
+        [sys.executable, ROOT / "core/evidence_guard.py"],
+
+        # Stage 06: HTML report generation.
+        [sys.executable, ROOT / "core/report_engine.py"]
+    ]
+
+    # enumerate() provides both an index and a value.
+    # start=1 begins the stage numbering at one.
+    for index, command in enumerate(workflow, start=1):
+
+        print(
+            f"\n[ STAGE {index}/{len(workflow)} ]",
+            flush=True
+        )
+
+        # Unpack the command list into individual arguments.
+        execute(*command)
+
+    print("\n[+] Complete assessment finished.")
+
+
+# Create the main command-line parser.
+def build_parser():
+
+    parser = argparse.ArgumentParser(
+        prog="spectre",
+        description="Authorized Network Intelligence Engine"
+    )
+
+    # Display the application version and exit.
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=VERSION
+    )
+
+    # Create independent CLI subcommands.
+    commands = parser.add_subparsers(
+        dest="command",
+        required=True
+    )
+
+    # Register commands that require no target.
+    commands.add_parser(
+        "interfaces",
+        help="Collect local interface intelligence"
+    )
+
+    commands.add_parser(
+        "routing",
+        help="Collect local routing intelligence"
+    )
+
+    commands.add_parser(
+        "verify",
+        help="Verify evidence integrity"
+    )
+
+    commands.add_parser(
+        "report",
+        help="Generate HTML assessment report"
+    )
+
+    # Register commands requiring an authorized target.
+    for name, description in [
+
+        ("scope", "Validate assessment scope"),
+        ("discover", "Discover an authorized asset"),
+        ("services", "Assess authorized services"),
+        ("run", "Execute the complete assessment")
+
+    ]:
+
+        # Create an individual subcommand parser.
+        subcommand = commands.add_parser(
+            name,
+            help=description
+        )
+
+        # Require an explicit target address.
+        subcommand.add_argument(
+            "--target",
+            required=True,
+            help="Authorized laboratory IPv4 address"
+        )
+
+    return parser
+
+
+# Main application entry point.
+def main():
+
+    # Process the operator's command-line arguments.
+    args = build_parser().parse_args()
+
+    # Display the application banner.
+    banner()
+
+    try:
+
+        # Match the selected command against
+        # the available SPECTRE operations.
+        match args.command:
+
+            case "interfaces":
+                execute(
+                    "bash",
+                    ROOT / "modules/interface_intel.sh"
+                )
+
+            case "routing":
+                execute(
+                    "bash",
+                    ROOT / "modules/routing_intel.sh"
+                )
+
+            case "scope":
+                execute(
+                    sys.executable,
+                    ROOT / "core/scope_guard.py",
+                    args.target
+                )
+
+            case "discover":
+                execute(
+                    "bash",
+                    ROOT / "modules/asset_discovery.sh",
+                    args.target
+                )
+
+            case "services":
+                execute(
+                    "bash",
+                    ROOT / "modules/service_intel.sh",
+                    args.target
+                )
+
+            case "verify":
+                execute(
+                    sys.executable,
+                    ROOT / "core/evidence_guard.py"
+                )
+
+            case "report":
+                execute(
+                    sys.executable,
+                    ROOT / "core/report_engine.py"
+                )
+
+            case "run":
+                full_assessment(args.target)
+
+        # Return a successful process exit code.
+        return 0
+
+    # Handle failed module execution.
+    except subprocess.CalledProcessError as error:
+
+        print(
+            f"[!] Module stopped: exit code {error.returncode}",
+            file=sys.stderr
+        )
+
+        return 1
+
+    # Handle missing executables and filesystem errors.
+    except OSError as error:
+
+        print(f"[!] System error: {error}", file=sys.stderr)
+        return 1
+
+    # Handle operator interruption using Ctrl+C.
+    except KeyboardInterrupt:
+
+        print("\n[!] Assessment interrupted.")
+        return 130
+
+
+# Execute main when launched as a standalone program.
+if __name__ == "__main__":
+    sys.exit(main())

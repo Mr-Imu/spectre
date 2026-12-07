@@ -1,0 +1,38 @@
+# Python-generated files
+__pycache__/
+*.pyc
+*.pyo
+
+# Private network assessment evidence
+evidence/
+reports/
+*.pcap
+*.pcapng
+
+# Credentials and cryptographic keys
+.env
+*.pem
+*.key
+
+# Temporary files
+*.tmp
+*.log
+
+# Virtual environments
+venv/
+.venv/
+
+# Editor configurations
+.vscode/
+.idea/
+
+# Private assessment configuration
+config/scope.json
+
+# Local execution logs
+logs/
+
+# Test coverage artifacts
+.coverage
+htmlcov/
+.pytest_cache/
