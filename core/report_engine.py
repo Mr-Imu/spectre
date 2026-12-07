@@ -5,20 +5,16 @@
 # Module 06: Automated HTML Reporting
 # Author: Mr. Q
 
-# Import JSON processing functionality.
 import json
 
-# Import operating-system permission controls.
 import os
 
 # Escape special HTML characters to prevent
 # evidence data from being interpreted as markup.
 from html import escape
 
-# Import filesystem management functionality.
 from pathlib import Path
 
-# Import timezone-aware timestamp functionality.
 from datetime import datetime, timezone
 
 # Reuse functions from our existing integrity module.
@@ -31,7 +27,6 @@ os.umask(0o077)
 # Resolve the project root directory.
 ROOT = Path(__file__).resolve().parents[1]
 
-# Define evidence and report locations.
 EVIDENCE = ROOT / "evidence"
 REPORTS = ROOT / "reports"
 
@@ -39,7 +34,6 @@ REPORTS = ROOT / "reports"
 # Find the most recently modified matching file.
 def latest_file(directory, pattern):
 
-    # Convert matching paths into a list.
     files = list(directory.glob(pattern))
 
     # Reject missing evidence.
@@ -111,10 +105,8 @@ def main():
         for item in services
     )
 
-    # Create an empty collection of HTML table rows.
     rows = []
 
-    # Convert each service record into an HTML row.
     for item in services:
 
         # Escape every displayed evidence value.
@@ -280,7 +272,6 @@ Checksum verification does not establish authenticity.
 </html>
 """
 
-    # Define the destination report filename.
     output = REPORTS / (
         "spectre_"
         + timestamp.strftime("%Y%m%dT%H%M%S%fZ")
@@ -290,7 +281,6 @@ Checksum verification does not establish authenticity.
     # Write the generated HTML document to disk.
     output.write_text(html, encoding="utf-8")
 
-    # Display the report generation result.
     print("\n[ SPECTRE :: REPORT ENGINE ]\n")
     print(f"[+] Target: {target}")
     print(f"[+] Open ports: {open_count}")

@@ -4,26 +4,20 @@
 # Module 08: Automated Integrity Testing
 # Author: Mr. Q
 
-# Import Python's built-in testing framework.
 import unittest
 
-# Import cryptographic hashing functionality.
 import hashlib
 
-# Import temporary directory management.
 import tempfile
 
-# Import filesystem path management.
 from pathlib import Path
 
-# Import functions from our existing integrity engine.
 from core.evidence_guard import (
     calculate_hash,
     verify_evidence
 )
 
 
-# Define a collection of related test cases.
 class TestEvidenceGuard(unittest.TestCase):
 
     # setUp() executes before every individual test.
@@ -32,10 +26,8 @@ class TestEvidenceGuard(unittest.TestCase):
         # Create an isolated temporary directory.
         self.temp = tempfile.TemporaryDirectory()
 
-        # Convert the directory into a Path object.
         self.root = Path(self.temp.name)
 
-        # Define synthetic evidence and checksum paths.
         self.evidence = self.root / "sample.json"
         self.checksum = self.root / "sample.json.sha256"
 
@@ -64,7 +56,6 @@ class TestEvidenceGuard(unittest.TestCase):
         # Write a known test value.
         self.evidence.write_bytes(b"abc")
 
-        # Define its independently known SHA-256 hash.
         expected = (
             "ba7816bf8f01cfea414140de5dae2223"
             "b00361a396177a9cb410ff61f20015ad"

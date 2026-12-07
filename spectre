@@ -6,27 +6,21 @@
 # Author: Mr. Q
 # ==================================================
 
-# Import command-line argument processing.
 import argparse
 
-# Import external process execution functionality.
 import subprocess
 
-# Import process exit-code management.
 import sys
 
-# Import filesystem path management.
 from pathlib import Path
 
 
 # Resolve the absolute project directory.
 ROOT = Path(__file__).resolve().parent
 
-# Define the current application version.
 VERSION = "1.0.0-dev"
 
 
-# Display the SPECTRE application banner.
 def banner():
 
     print(r"""
@@ -48,10 +42,8 @@ def banner():
 # *arguments accepts a variable number of arguments.
 def execute(*arguments):
 
-    # Convert every argument into a string.
     command = [str(item) for item in arguments]
 
-    # Display the module being executed.
     print(f"\n[+] Executing: {command[1]}", flush=True)
 
     # Run the command without invoking a shell.
@@ -120,7 +112,6 @@ def build_parser():
         description="Authorized Network Intelligence Engine"
     )
 
-    # Display the application version and exit.
     parser.add_argument(
         "--version",
         action="version",
@@ -186,7 +177,6 @@ def main():
     # Process the operator's command-line arguments.
     args = build_parser().parse_args()
 
-    # Display the application banner.
     banner()
 
     try:

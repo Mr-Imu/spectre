@@ -27,7 +27,6 @@ from datetime import datetime, timezone
 # Resolve the project's absolute root directory.
 ROOT = Path(__file__).resolve().parents[1]
 
-# Define evidence and report directories.
 EVIDENCE = ROOT / "evidence"
 REPORTS = ROOT / "reports"
 
@@ -35,7 +34,6 @@ REPORTS = ROOT / "reports"
 # Calculate the SHA-256 digest of a file.
 def calculate_hash(file_path):
 
-    # Initialize a SHA-256 hash object.
     digest = hashlib.sha256()
 
     # Open the file in binary read mode.
@@ -126,7 +124,6 @@ def main():
         for item in checksums
     ]
 
-    # Display individual verification results.
     for item in results:
         print(
             f"[{item['status']}] "
@@ -167,7 +164,6 @@ def main():
         json.dumps(report, indent=4)
     )
 
-    # Display the verification summary.
     print(f"\n[+] Total records : {len(results)}")
     print(f"[+] Verified      : {verified}")
     print(f"[+] Failed        : {failed}")
